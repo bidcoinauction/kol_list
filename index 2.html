@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOL Leaderboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-background: #F8F9FC;
+            --color-surface: #FFFFFF;
+            --color-primary: #1D243D;
+            --color-accent: #6D28D9;
+            --color-text-primary: #111827;
+            --color-text-secondary: #6B7280;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text-primary);
+            position: relative;
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            width: 40%;
+            height: 40%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.8;
+        }
+        body::before {
+            top: -10%;
+            left: -10%;
+            background: radial-gradient(circle, rgba(109, 40, 217, 0.1), transparent 70%);
+        }
+        body::after {
+            bottom: -10%;
+            right: -10%;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.1), transparent 70%);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .main-content {
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #E5E7EB;
+            padding: 2rem;
+        }
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--color-primary);
+            line-height: 1.2;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        @media (min-width: 768px) {
+            .section-title {
+                font-size: 3rem;
+            }
+        }
+        .card {
+            background-color: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            border-radius: 1rem;
+            padding: 2rem;
+            height: 100%;
+            text-align: left;
+        }
+        .cta-button {
+            background-color: var(--color-accent);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .cta-button:hover {
+            background-color: #5B21B6;
+            transform: translateY(-2px);
+        }
+        .sortable-header {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            padding-right: 20px;
+        }
+        .sortable-header:hover {
+            color: var(--color-accent);
+        }
+        .sort-indicator {
+            display: inline-block;
+            margin-left: 0.5rem;
+            opacity: 0.5;
+            transition: opacity 0.2s, transform 0.2s;
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .sortable-header.asc .sort-indicator, .sortable-header.desc .sort-indicator {
+            opacity: 1;
+        }
+        .sortable-header.desc .sort-indicator {
+            transform: translateY(-50%) rotate(180deg);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        th {
+            font-weight: 600;
+            color: var(--color-text-secondary);
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        tbody tr:hover {
+            background-color: #F9FAFB;
+        }
+        .x-link {
+            font-weight: 600;
+            color: var(--color-accent);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .x-link:hover {
+            color: #5B21B6;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="main-content">
+            <h1 class="section-title">KOL Leaderboard</h1>
+            <p class="text-center" style="color: var(--color-text-secondary); margin-top: -1.5rem; margin-bottom: 2rem;">A curated list of Key Opinion Leaders in the crypto space.</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th id="sort-btn" class="sortable-header asc">
+                            Trader
+                            <span class="sort-indicator">▲</span>
+                        </th>
+                        <th>X Profile</th>
+                    </tr>
+                </thead>
+                <tbody id="trader-table-body">
+                    <!-- Trader data will be injected here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Section ---
+        // This is the raw data parsed from your CSV file.
+        const traderNames = [
+            "GiganticRebirth", "cobie", "blknoiz06", "CrashiusClay69", "theunipcs", "DeFi_Brian", 
+            "traderpow", "profitcrypto", "_Shadow36", "_CryptoManny", "_RichardTeng", "_traderkane", 
+            "0xBclub", "0xBender", "0xDonaldGao", "0xHustlepedia", "0xjaypeg", "0xreflection", 
+            "0xRoronoaZoro", "0xshowmaker", "0xThoor", "0xWenMoon", "10_FORTYONE", "100trillionUSD", 
+            "1cryptomama", "5_0Trading", "52kskew", "5starIDO", "8R4NDO", "aakaashyadav", 
+            "AdithiaKusno", "alanrog3", "alchemy_invest", "Alejandro_XBT", "AlemzadehC", "ali_charts", 
+            "alistairmilne", "alphatrends", "alshami_crypto", "Altcoin_Gold", "AltcoinDailyio", 
+            "AltcoinGordon", "AltcoinPsycho", "altcoinrookie", "AltcoinSherpa", "AltCryptoGems", 
+            "alts_architect", "Anbessa100", "AndreaCapellin4", "andreswifitv", "AndrewCryptoHQ",
+            "panamaXBT", "PARABOLIT", "ParrotCapital", "paulbarron", "Pentosh1", "PeterSchiff",
+            "PhilakoneCrypto", "phoenix_cr47", "pumpc4t", "Pure8Nature", "PushpendraTech", "QHbrcht",
+            "QuantMeta", "R89Capital", "RaAr3s", "radauteanu7", "Rager", "Ralvero", "RaoulGMI",
+            "RealAllinCrypto", "realdogen", "RealDreylo", "realtombibiyan", "rektcapital", "RektProof",
+            "revolut20", "Rewkang", "Robert183909710", "Roman_Trading", "RookieXBT", "Route2FI",
+            "rovercrc", "RunnerXBT", "samhuber", "SamuelXeus", "SatoshiFlipper", "SatoshiSniper_",
+            "saylor", "ScopeProtocol", "scottmelker", "SebastianWols17", "seth_fin", "shahh",
+            "Sheldon_Sniper", "SheldonEvans", "ShibaInuHodler", "ShivaAnalytics", "ShortsellerST",
+            "SilverBulletBTC", "SilverWolfBtc", "SimonDixonTwitt", "simulxxx", "Slappjakke",
+            "smileycapital", "SmolBullXBT", "SolanaLegend", "Sorunsalelliton"
+        ];
+
+        // --- State Management ---
+        let sortDirection = 'asc'; // 'asc' or 'desc'
+
+        // --- DOM Elements ---
+        const tableBody = document.getElementById('trader-table-body');
+        const sortButton = document.getElementById('sort-btn');
+
+        // --- Functions ---
+
+        /**
+         * Renders the list of traders into the table.
+         * @param {string[]} traders - An array of trader names.
+         */
+        function renderTable(traders) {
+            // Clear existing table content to prevent duplication
+            tableBody.innerHTML = '';
+            
+            // Create and append a row for each trader
+            traders.forEach(name => {
+                const row = document.createElement('tr');
+                
+                // Sanitize name for the URL
+                const handle = name.trim().replace(/[\s,]/, '');
+                const profileUrl = `https://x.com/${handle}`;
+                
+                row.innerHTML = `
+                    <td>${name}</td>
+                    <td><a href="${profileUrl}" target="_blank" rel="noopener noreferrer" class="x-link">@${handle}</a></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        /**
+         * Sorts the trader names and re-renders the table.
+         */
+        function sortAndRender() {
+            // Sort the array based on the current direction
+            const sortedTraders = [...traderNames].sort((a, b) => {
+                const nameA = a.toLowerCase();
+                const nameB = b.toLowerCase();
+                if (sortDirection === 'asc') {
+                    if (nameA < nameB) return -1;
+                    if (nameA > nameB) return 1;
+                    return 0;
+                } else { // 'desc'
+                    if (nameA > nameB) return -1;
+                    if (nameA < nameB) return 1;
+                    return 0;
+                }
+            });
+            
+            // Update the table with the sorted data
+            renderTable(sortedTraders);
+        }
+
+        // --- Event Listeners ---
+
+        // Add click listener to the sortable header
+        sortButton.addEventListener('click', () => {
+            // Toggle sort direction
+            sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            
+            // Update button classes for visual feedback
+            sortButton.classList.remove('asc', 'desc');
+            sortButton.classList.add(sortDirection);
+            
+            // Re-sort and render the table
+            sortAndRender();
+        });
+
+        // --- Initial Load ---
+        
+        // Perform an initial sort and render when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            sortAndRender();
+        });
+
+    </script>
+</body>
+</html>
